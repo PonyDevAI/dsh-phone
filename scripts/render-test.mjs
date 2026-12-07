@@ -20,6 +20,8 @@ const DEVICES = [
   { serial: '100.64.0.12:5555', state: 'device', kind: 'tailscale', platform: 'android', model: '2203121C', product: 'thor', device: 'thor', transportId: '94422' },
   { serial: 'node-a.example-tailnet.ts.net:5555', state: 'device', kind: 'tailscale', platform: 'android', model: '2203121C', product: 'thor', device: 'thor', transportId: '64698' },
   { serial: 'node-b.example-tailnet.ts.net:5555', state: 'device', kind: 'tailscale', platform: 'android', model: '2203121C', product: 'thor', device: 'thor', transportId: '91206' },
+  { serial: '100.64.0.21:5555', state: 'device', kind: 'tailscale', platform: 'android', model: '2203121C', uid: 'db36dfa07e30b815', product: 'thor', device: 'thor', transportId: '9' },
+  { serial: 'node-c.example-tailnet.ts.net:5555', state: 'device', kind: 'tailscale', platform: 'android', model: '2203121C', uid: 'db36dfa07e30b815', product: 'thor', device: 'thor', transportId: '10' },
   { serial: 'AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE', state: 'device', kind: 'simulator', platform: 'ios', model: 'iPhone Air', transport: 'simctl', runtime: 'iOS 26.5' },
   { serial: 'BBBBBBBB-CCCC-DDDD-EEEE-FFFFFFFFFFFF', state: 'offline', kind: 'simulator', platform: 'ios', model: 'iPhone 17 Pro', transport: 'simctl', runtime: 'iOS 26.5' },
   { serial: 'HOS-Mate-60-Pro', state: 'device', kind: 'simulator', platform: 'harmony', model: 'Mate 60 Pro', transport: 'emulator', width: 1260, height: 2720, osVersion: 'HarmonyOS 7.0.0(26.0.0)' },
