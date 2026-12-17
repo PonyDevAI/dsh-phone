@@ -87,7 +87,19 @@ window.fetch = async function (url, init) {
   if (target.endsWith('hos/create')) return json({ ok: true, value: { serial: 'dsh-phone-hos', state: 'device', model: 'dsh-phone-hos', platform: 'harmony', kind: 'simulator', transport: 'emulator', width: 1260, height: 2720 } })
   if (target.endsWith('hos/start') || target.endsWith('hos/stop') || target.endsWith('hos/delete')) return json({ ok: true, value: {} })
   if (target.endsWith('devices')) {
-    const devices = location.search.indexOf('nodevices') >= 0 ? [] : DEVICES
+    const base = location.search.indexOf('nodevices') >= 0 ? [] : DEVICES
+    const devices = base.map((d) => {
+      const kind = d.transport === 'simctl' ? 'ios' : d.transport === 'hdc' ? 'hdc' : d.transport === 'emulator' ? 'emulator' : 'adb'
+      const input =
+        kind === 'adb'
+          ? { tap: true, swipe: true, longPress: true, drag: true, doubleTap: true, text: true, rotate: true, power: true, wheel: true, pinch: false, hover: false, multiTouch: false, keys: ['back', 'home', 'recents', 'power'] }
+          : kind === 'ios'
+            ? { tap: true, swipe: true, longPress: true, drag: false, doubleTap: false, text: true, rotate: false, power: false, wheel: true, pinch: false, hover: false, multiTouch: false, keys: ['home', 'back', 'recents'] }
+            : kind === 'hdc'
+              ? { tap: true, swipe: true, longPress: true, drag: false, doubleTap: false, text: true, rotate: false, power: true, wheel: true, pinch: false, hover: false, multiTouch: false, keys: ['back', 'home', 'recents', 'power'] }
+              : { tap: true, swipe: true, longPress: true, drag: false, doubleTap: false, text: true, rotate: true, power: true, wheel: true, pinch: false, hover: false, multiTouch: false, keys: ['back', 'home', 'recents', 'power'] }
+      return { ...d, capabilities: { input } }
+    })
     return json({ ok: true, value: { devices, at: Date.now() } })
   }
   if (target.endsWith('ping')) return json({ ok: true, value: { ms: 38, at: Date.now() } })
@@ -117,7 +129,14 @@ window.fetch = async function (url, init) {
     return json({ ok: true, value: { targets } })
   }
   if (target.endsWith('targets/remove')) return json({ ok: true, value: { removed: true } })
-  if (target.endsWith('input') || target.endsWith('connect')) return json({ ok: true, value: {} })
+  if (target.endsWith('input')) {
+    try {
+      window.__inputs = window.__inputs || []
+      window.__inputs.push(JSON.parse((init && init.body) || '{}'))
+    } catch {}
+    return json({ ok: true, value: {} })
+  }
+  if (target.endsWith('connect')) return json({ ok: true, value: {} })
   return json({ ok: false, error: { message: 'unstubbed ' + target } })
 }
 

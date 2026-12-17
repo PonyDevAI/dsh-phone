@@ -9,16 +9,18 @@ DSH Web 插件：在右侧栏预览已连接的 Android 设备，点画面就是
 
 ## 功能
 
-- **会话头部手机图标**：点一下展开右侧栏，角标显示在线设备数。
+- **会话头部手机图标**：点一下展开右侧栏，有在线设备时显示小圆点，数量在 tooltip 里。
 - **设备列表**：平铺一列，不按手机类型分组；图标按设备系统显示（Android / HarmonyOS / iOS），旁边两个小标签分别标连接方式（USB / Wi-Fi / Tailscale / emulator）和系统（Android / HarmonyOS / iOS），状态点区分 `device` / `unauthorized` / `offline` / `已保存`。
 - **预览**：H.264 流（`screenrecord` → WebCodecs → canvas），约 20–30fps；不支持 WebCodecs 时自动回退截图轮询。打开面板会自动进入预览（本会话上次设备 → 第一台在线设备）。
-- **点按**：点击 = `tap`，拖拽 = `swipe`（坐标按 `wm size` 的设备像素换算，和流分辨率无关）。
+- **手势**：点击 = `tap`；拖动 = `swipe`；按住 550ms = `longPress`；按住后拖动 = `drag`（Android `input draganddrop`）。坐标按设备像素换算，与流分辨率无关。
+- **鼠标**：左键 = 触摸；右键 = 返回；滚轮 = 上下滑动（120ms 节流）。多指/缩放暂不支持（adb/hdc 无公开注入通道）。
+- **能力驱动 UI**：每台设备带 `capabilities.input`（tap/swipe/longPress/drag/text/rotate/power/keys…），不支持的按钮自动隐藏（例如 iOS 不显示旋转、电源）。
 - **操作栏**：底部是「返回 / 主页 / 多任务 | 截图」，顶部只有设备下拉、旋转、更多。
 - **连接**：`adb connect <ip>:<port>`（无线调试、Tailscale 云手机）；连接过的目标自动记到 `$DSH_HOME/phone/targets.json`，未连接时也显示在列表里，点一下就直接连。
 - **诊断**：`⋯ → adb 诊断` 看 adb 路径/版本、每台设备状态，一键复制。
 - **更多**：电源、旋转、重新连接、adb 诊断、浮窗打开、复制 serial、断开。
 - 连接方式由 serial 判断：`usb:` 属性 → USB；`*.ts.net` 或 `100.64.0.0/10` → Tailscale；其余带端口 → Wi-Fi。
-- 系统平台由 `getprop` 判断（`ro.build.version.harmony*` / `hw_sc.build.platform.version` → HarmonyOS，其余 Android）；iOS 图标等接入 WDA transport 后生效。
+- 系统平台由 `getprop` 判断（`ro.build.version.harmony*` / `hw_sc.build.platform.version` → HarmonyOS，其余 Android）；iOS 模拟器与鸿蒙由各自 transport 标注。
 - 没有分辨率/网速元数据栏，没有文字输入框。
 
 ## 安装
@@ -138,7 +140,8 @@ DSH 右侧栏第一次打开是**视口宽度的 45%**（1440 屏 ≈ 648px）�
 - Android 画面默认走 H.264 流（约 20–30fps）；没有 WebCodecs 的浏览器会回退到 1–2fps 轮询截图。
 - Android 流是 `screenrecord`，没有声音；单次 180s 上限由 Host 自动续接（断开 <1s）。
 - 单个右侧栏 tab，设备在 tab 内切换；不支持同一 pane 多设备并排（后续可开 `multiple`）。
-- Android 文字输入（`adb shell input text` 只支持 ASCII，中文要 ADBKeyboard）；鸿蒙用 `uitest uiInput text`。
+- Android 文字输入 API 支持 ASCII（`input text`，中文需 ADBKeyboard），UI 暂无输入框（按需求不做）；鸿蒙用 `uitest uiInput text`。
+- 多指/缩放、鼠标悬停、实时拖拽轨迹未支持：`adb shell input` 没有多指/移动注入能力，单条命令约 60–100ms，实时 `motionevent` 流式注入只会更卡，因此拖拽在抬手时一次性注入（`swipe`/`draganddrop` 由设备端按 duration 动画）。
 - 「已保存」目标是地址级记录，没有备注名；显示名直接是 `ip:port` / 主机名。
 - 右侧栏是 per-session 的，没有会话的页面不显示手机图标。
 - Android 需要设备上已授权 USB 调试；`unauthorized` 会提示去手机上点允许。

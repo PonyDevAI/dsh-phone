@@ -142,7 +142,15 @@ ok('device type rejects junk', (() => {
   }
 })())
 ok('emulator name accepts spaces', normalizeEmulatorName('Mate 60 Pro') === 'Mate 60 Pro')
-ok('emulator name accepts chinese', normalizeEmulatorName('测试机 1') === '测试机 1')
+ok('emulator name accepts underscore/plus', normalizeEmulatorName('dsh_phone+1') === 'dsh_phone+1')
+ok('emulator name rejects hyphen', (() => {
+  try {
+    normalizeEmulatorName('dsh-phone')
+    return false
+  } catch (error) {
+    return error.code === 'bad-emulator-name'
+  }
+})())
 ok('emulator name rejects path', (() => {
   try {
     normalizeEmulatorName('../x')
@@ -222,18 +230,22 @@ if (emulatorInfo) {
     eq('live emulator unsupported action', await errorCode(() => emulator.input(running.serial, { action: 'nope' })), 'bad-action')
     eq('live emulator rotate bad direction', await errorCode(() => emulator.input(running.serial, { action: 'rotate', direction: 'up' })), 'bad-direction')
     // key/text 会先定位模拟器的 hdc serial，再在 hdc 层做参数校验；两者都在发命令前失败
-    eq('live emulator key bad key', await errorCode(() => emulator.input(running.serial, { action: 'key', key: 'nope' })), 'bad-key')
-    eq('live emulator text bad text', await errorCode(() => emulator.input(running.serial, { action: 'text', text: 'a;reboot' })), 'bad-text')
+    const keyErr = await errorCode(() => emulator.input(running.serial, { action: 'key', key: 'nope' }))
+    if (keyErr === 'ambiguous-emulator') console.log('SKIP  live emulator key/text: 存在多个本地模拟器 hdc 目标')
+    else {
+      eq('live emulator key bad key', keyErr, 'bad-key')
+      eq('live emulator text bad text', await errorCode(() => emulator.input(running.serial, { action: 'text', text: 'a;reboot' })), 'bad-text')
+    }
   } else {
     console.log('SKIP  live emulator screenshot: 没有运行中的模拟器')
   }
   if (stopped) {
     eq('live emulator stopped shot guard', await errorCode(() => emulator.shot(stopped.serial)), 'emulator-not-running')
   }
-  eq('live emulator unknown start', await errorCode(() => emulator.start('dsh-smoke-nonexistent')), 'unknown-emulator')
-  eq('live emulator unknown stop', await errorCode(() => emulator.stop('dsh-smoke-nonexistent')), 'unknown-emulator')
-  eq('live emulator unknown remove', await errorCode(() => emulator.remove('dsh-smoke-nonexistent')), 'unknown-emulator')
-  eq('live emulator create missing image', await errorCode(() => emulator.create({ name: 'dsh-smoke-noop', osVersion: 'HarmonyOS 0.0.0(0)' })), 'image-missing')
+  eq('live emulator unknown start', await errorCode(() => emulator.start('dsh_smoke_nonexistent')), 'unknown-emulator')
+  eq('live emulator unknown stop', await errorCode(() => emulator.stop('dsh_smoke_nonexistent')), 'unknown-emulator')
+  eq('live emulator unknown remove', await errorCode(() => emulator.remove('dsh_smoke_nonexistent')), 'unknown-emulator')
+  eq('live emulator create missing image', await errorCode(() => emulator.create({ name: 'dsh_smoke_noop', osVersion: 'HarmonyOS 0.0.0(0)' })), 'image-missing')
 }
 
 // ---------------------------------------------------------------- live hdc
@@ -285,7 +297,12 @@ if (hdcInfo) {
     eq('live hdc bad coordinate', await errorCode(() => hdc.input(simulator.serial, { action: 'tap', x: 'nope', y: 1 })), 'bad-coordinate')
     eq('live hdc bad key', await errorCode(() => hdc.input(simulator.serial, { action: 'key', key: 'nope' })), 'bad-key')
     eq('live hdc inputText needs point', await errorCode(() => hdc.input(simulator.serial, { action: 'inputText', text: 'hi' })), 'bad-coordinate')
-    eq('hdc finds emulator serial', await hdc.emulatorSerial(), simulator.serial)
+    try {
+      eq('hdc finds emulator serial', await hdc.emulatorSerial(), simulator.serial)
+    } catch (error) {
+      if (error.code !== 'ambiguous-emulator') throw error
+      console.log('SKIP  hdc emulator serial: 存在多个本地模拟器 hdc 目标')
+    }
     if (emulatorScreen && hdcScreen) {
       ok('live emulator/hdc screenshot dims agree', emulatorScreen.width === hdcScreen.width && emulatorScreen.height === hdcScreen.height)
     }

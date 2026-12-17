@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 — 2026-12-17
+
+### 新增
+- 输入能力声明：`/phone/devices` 每台设备带 `capabilities.input`（tap/swipe/longPress/drag/doubleTap/text/rotate/power/wheel/pinch/keys），客户端按能力隐藏不支持的按钮/菜单项（iOS 不再显示旋转/电源，HOS 真机不再显示旋转）
+- Android 手势：长按（550ms → `input swipe x y x y 650`）、按住拖动（`input draganddrop`）、双击（连续两次 tap）、文字 API（ASCII）、更多按键（音量/静音/删除）
+- 鼠标：右键 = 返回、滚轮 = 上下滑动（120ms 节流）
+- iOS：长按（`idb ui tap --duration`）、滑动带 duration、文字（`idb ui text`）；鸿蒙：长按（`uitest uiInput longClick`）
+- 客户端统一指针手势识别：tap / longPress / swipe / drag / wheel / contextmenu；忽略第二指
+
+### 流畅度实测与取舍
+- USB adb `input tap` 单次约 100ms；`input motionevent` 单次约 60–100ms → 实时拖拽流式注入不可行
+- H.264 流解码约 60fps；下拉通知栏从命令开始到首帧变化约 161ms（540×1200，USB）
+- 拖拽在抬手时一次性注入，设备端按 duration 动画；多指/缩放、悬停暂不支持
+
 ## 0.5.1 — 2026-12-08
 
 ### 变更
