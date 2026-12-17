@@ -56,6 +56,7 @@ eq('platform android', platformFromProps({ 'ro.product.brand': 'google', 'ro.bui
 eq('platform harmony by version', platformFromProps({ 'ro.build.version.harmony': '4.0.0' }), 'harmony')
 eq('platform harmony by hw_sc', platformFromProps({ 'hw_sc.build.platform.version': '6.0.0' }), 'harmony')
 eq('platform harmony by brand', platformFromProps({ 'ro.product.brand': 'Harmony' }), 'harmony')
+eq('platform honor emui is android', platformFromProps({ 'ro.product.brand': 'HONOR', 'ro.build.version.emui': 'EmotionUI_14.2.0', 'hw_sc.build.platform.version': '4.2.0' }), 'android')
 eq('key map has back', KEYS.back, '4')
 
 // ---------------------------------------------------------------- live adb (optional)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 2026-12-17
+
+### 修复
+- 荣耀 HONOR 设备（MagicOS 也带 `hw_sc.build.platform.version` / EMUI 属性）被误判为 HarmonyOS；现按品牌优先判为 Android
+
 ## 0.6.0 — 2026-12-17
 
 ### 新增
