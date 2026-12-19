@@ -133,7 +133,7 @@ dsh-phone/
 ```json
 {
   "name": "dsh-phone",
-  "engines": { "dsh": ">=0.2.0-rc.2 <0.3.0" },
+  "engines": { "dsh": ">=0.2.0-rc.2 <0.4.0-0" },
   "exports": { ".": "./lib/index.js", "./client": "./lib/client.js" },
   "dsh": {
     "manifestVersion": 1,
