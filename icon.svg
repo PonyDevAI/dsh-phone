@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dsh-phone-body" x1="10" y1="4" x2="26" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5BC8B0"/>
+      <stop offset="1" stop-color="#2F86C8"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="4.5" width="16" height="27" rx="4" stroke="url(#dsh-phone-body)" stroke-width="2.4"/>
+  <path d="M15.5 27h5" stroke="url(#dsh-phone-body)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M16.2 10.5 21.4 15l-5.2 4.5v-9Z" fill="url(#dsh-phone-body)"/>
+</svg>
